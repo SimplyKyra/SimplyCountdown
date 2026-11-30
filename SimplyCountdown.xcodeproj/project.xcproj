@@ -36,6 +36,7 @@
       ],
     },
     { "kind": "folder", "path": "Shared", "target-membership": [ "CountdownWidget", "SimplyCountdown" ] },
+    { "kind": "folder", "path": "WidgetShared", "target-membership": [ "CountdownWatchWidget", "CountdownWidget" ] },
     { "kind": "folder", "path": "CountdownCore", "target-membership": [ "CountdownWatch", "CountdownWatchWidget", "CountdownWidget", "SimplyCountdown" ] },
     {
       "kind": "folder",

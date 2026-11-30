@@ -1,10 +1,11 @@
 //
 //  CountdownWidgetIntents.swift
-//  CountdownWidget
+//  WidgetShared (iOS widget + watch widget)
 //
 //  Configuration for each widget instance: which countdown, and how to count. Each
 //  instance is set separately, which is how the phone can show sleeps while the iPad
-//  shows hours.
+//  shows hours. Data comes from `WidgetSnapshotSource`, which each extension
+//  defines for itself (SwiftData on iOS, the synced snapshot file on the watch).
 //
 
 import AppIntents
@@ -35,17 +36,17 @@ struct CountdownEntity: AppEntity, Identifiable {
 
 struct CountdownEntityQuery: EntityQuery {
     func entities(for identifiers: [CountdownEntity.ID]) async throws -> [CountdownEntity] {
-        try await WidgetFetchActor.shared.allSnapshots()
+        await WidgetSnapshotSource.allSnapshots()
             .filter { identifiers.contains($0.id) }
             .map(CountdownEntity.init)
     }
 
     func suggestedEntities() async throws -> [CountdownEntity] {
-        try await WidgetFetchActor.shared.allSnapshots().map(CountdownEntity.init)
+        await WidgetSnapshotSource.allSnapshots().map(CountdownEntity.init)
     }
 
     func defaultResult() async -> CountdownEntity? {
-        try? await WidgetFetchActor.shared.defaultSnapshot(now: .now, calendar: .current).map(CountdownEntity.init)
+        await WidgetSnapshotSource.defaultSnapshot(now: .now, calendar: .current).map(CountdownEntity.init)
     }
 }
 
@@ -78,39 +79,21 @@ struct CountdownWidgetIntent: WidgetConfigurationIntent {
     static var title: LocalizedStringResource { "Countdown" }
     static var description: IntentDescription { "Pick a countdown and how to count it." }
 
-    @Parameter(title: "Countdown")
+    /// Left empty, the widget shows whichever countdown is coming up next.
+    @Parameter(title: "Countdown", description: "Leave empty to show the next one coming up.")
     var countdown: CountdownEntity?
 
     @Parameter(title: "How to count", default: .auto)
     var countStyle: CountStyleOption
+
+    static var parameterSummary: some ParameterSummary {
+        Summary("Show \(\.$countdown), counting in \(\.$countStyle)")
+    }
 
     init() {}
 
     init(countdown: CountdownEntity?, countStyle: CountStyleOption = .auto) {
         self.countdown = countdown
         self.countStyle = countStyle
-    }
-}
-
-// MARK: - Checkbox
-
-struct ToggleChecklistItemIntent: AppIntent {
-    static var title: LocalizedStringResource { "Check Off Getting-Ready Item" }
-    static var isDiscoverable: Bool { false }
-
-    @Parameter(title: "Item ID")
-    var itemID: String
-
-    init() {}
-
-    init(itemID: UUID) {
-        self.itemID = itemID.uuidString
-    }
-
-    func perform() async throws -> some IntentResult {
-        if let id = UUID(uuidString: itemID) {
-            try await WidgetFetchActor.shared.toggleChecklistItem(id: id)
-        }
-        return .result()
     }
 }

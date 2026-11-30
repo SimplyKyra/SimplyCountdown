@@ -2,8 +2,8 @@
 //  CountdownWatchWidgetBundle.swift
 //  CountdownWatchWidget
 //
-//  Placeholder so the extension builds and embeds. Replaced by the Smart Stack
-//  rectangular widget and the watch-face families in step 7.
+//  Smart Stack (rectangular) first, then the watch face families. Configured on the
+//  watch itself (see `recommendations()` in CountdownProvider).
 //
 
 import WidgetKit
@@ -12,33 +12,53 @@ import SwiftUI
 @main
 struct CountdownWatchWidgetBundle: WidgetBundle {
     var body: some Widget {
-        PlaceholderWatchWidget()
+        CountdownWatchWidget()
     }
 }
 
-struct WatchPlaceholderEntry: TimelineEntry {
-    let date: Date
-}
+struct CountdownWatchWidget: Widget {
+    static let kind = "CountdownWatchWidget"
 
-struct WatchPlaceholderProvider: TimelineProvider {
-    func placeholder(in context: Context) -> WatchPlaceholderEntry { WatchPlaceholderEntry(date: .now) }
-
-    func getSnapshot(in context: Context, completion: @escaping (WatchPlaceholderEntry) -> Void) {
-        completion(WatchPlaceholderEntry(date: .now))
-    }
-
-    func getTimeline(in context: Context, completion: @escaping (Timeline<WatchPlaceholderEntry>) -> Void) {
-        completion(Timeline(entries: [WatchPlaceholderEntry(date: .now)], policy: .never))
-    }
-}
-
-struct PlaceholderWatchWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "PlaceholderWatchCountdown", provider: WatchPlaceholderProvider()) { _ in
-            Text(SharedConstants.appName)
-                .containerBackground(.clear, for: .widget)
+        AppIntentConfiguration(kind: Self.kind, intent: CountdownWidgetIntent.self, provider: CountdownProvider()) { entry in
+            CountdownWatchWidgetView(entry: entry)
         }
         .configurationDisplayName(SharedConstants.appName)
-        .supportedFamilies([.accessoryRectangular])
+        .description("Count down to something you're waiting for.")
+        .supportedFamilies([.accessoryRectangular, .accessoryCircular, .accessoryCorner, .accessoryInline])
     }
+}
+
+struct CountdownWatchWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: CountdownEntry
+
+    var body: some View {
+        Group {
+            if let snapshot = entry.snapshot, let reading = entry.reading {
+                switch family {
+                case .accessoryCircular:
+                    CircularCountdownView(reading: reading)
+                case .accessoryCorner:
+                    CornerCountdownView(snapshot: snapshot, reading: reading)
+                case .accessoryInline:
+                    InlineCountdownView(snapshot: snapshot, reading: reading)
+                default:
+                    RectangularCountdownView(snapshot: snapshot, reading: reading, note: entry.note)
+                }
+            } else {
+                Label("Open Simply Countdown on your iPhone", systemImage: "hourglass")
+                    .font(.caption2)
+            }
+        }
+        .widgetURL(entry.snapshot.map { CountdownDeepLink.url(for: $0.id) })
+        // The Smart Stack shows this behind the rectangular card; faces ignore it.
+        .containerBackground(Color.skMulberry.gradient, for: .widget)
+    }
+}
+
+#Preview(as: .accessoryRectangular) {
+    CountdownWatchWidget()
+} timeline: {
+    CountdownEntry.placeholder(deviceDefaults: .watch)
 }

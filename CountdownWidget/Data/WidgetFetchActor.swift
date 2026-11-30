@@ -17,13 +17,13 @@ actor WidgetFetchActor {
     /// Every countdown, soonest first.
     func allSnapshots() throws -> [CountdownSnapshot] {
         let descriptor = FetchDescriptor<Countdown>(sortBy: [SortDescriptor(\.targetDate)])
-        return try modelContext.fetch(descriptor).map(Self.snapshot)
+        return try modelContext.fetch(descriptor).map(\.snapshot)
     }
 
     func snapshot(id: UUID) throws -> CountdownSnapshot? {
         var descriptor = FetchDescriptor<Countdown>(predicate: #Predicate { $0.widgetUUID == id })
         descriptor.fetchLimit = 1
-        return try modelContext.fetch(descriptor).first.map(Self.snapshot)
+        return try modelContext.fetch(descriptor).first.map(\.snapshot)
     }
 
     /// For an unconfigured widget: the next one coming up, else the most recent.
@@ -44,24 +44,5 @@ actor WidgetFetchActor {
         item.lastUpdated = now
         item.countdown?.lastUpdated = now
         try modelContext.save()
-    }
-
-    private static func snapshot(_ countdown: Countdown) -> CountdownSnapshot {
-        CountdownSnapshot(
-            id: countdown.widgetIDPerm,
-            title: countdown.title,
-            timing: CountdownTiming(
-                targetDate: countdown.targetDate,
-                hasTime: countdown.hasTime,
-                countStyle: countdown.countStyle,
-                showSeconds: countdown.showSeconds
-            ),
-            notes: countdown.sortedNotes.map(\.text),
-            dayOfNote: countdown.dayOfNote,
-            checklist: countdown.sortedChecklistItems.map {
-                CountdownSnapshot.ChecklistLine(id: $0.widgetIDPerm, text: $0.text, isDone: $0.isDone)
-            },
-            created: countdown.created
-        )
     }
 }

@@ -32,12 +32,14 @@ private func registerForRemoteNotifications() {
 @main
 struct SimplyCountdownApp: App {
     @Environment(\.colorScheme) private var colorSchemeDefault
+    @Environment(\.scenePhase) private var scenePhase
 
     @State private var nav = NavigationCoordinator()
     @State private var dataStore: BaseModelContainerStore
 
-    /// Reloads widget timelines when CloudKit brings in changes from another device.
-    private let widgetSyncObserver = BaseWidgetSyncObserver()
+    /// When CloudKit brings in changes from another device: reload widgets (the base
+    /// observer does that) and pass the news on to the watch.
+    private let widgetSyncObserver: BaseWidgetSyncObserver
 
     init() {
         let store = BaseModelContainerStore(storeURL: SharedModelContainer.storeURL) {
@@ -49,6 +51,16 @@ struct SimplyCountdownApp: App {
             return try SharedModelContainer.makeContainer()
         }
         _dataStore = State(initialValue: store)
+
+        // The observer's notifications arrive on the main queue.
+        widgetSyncObserver = BaseWidgetSyncObserver(onChange: {
+            MainActor.assumeIsolated {
+                WatchSyncService.shared.pushSnapshot()
+            }
+        })
+
+        // Captures `store` directly, not the @State wrapper, which isn't readable yet.
+        WatchSyncService.shared.start(containerProvider: { store.modelContainer })
     }
 
     var body: some Scene {
@@ -83,6 +95,12 @@ struct SimplyCountdownApp: App {
             .preferredColorScheme(nav.myColorScheme ?? colorSchemeDefault)
             .tint(nav.myAccentColor ?? .skMulberry)
             .environment(nav)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            // Catches the day rolling over and anything synced while away.
+            if phase == .active {
+                WatchSyncService.shared.pushSnapshot()
+            }
         }
     }
 }

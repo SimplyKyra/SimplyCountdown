@@ -1,6 +1,6 @@
 //
 //  CountdownProvider.swift
-//  CountdownWidget
+//  WidgetShared (iOS widget + watch widget)
 //
 
 import WidgetKit
@@ -59,6 +59,15 @@ nonisolated struct CountdownProvider: AppIntentTimelineProvider {
         return await entries(for: configuration, now: .now).entries.first ?? .placeholder()
     }
 
+#if os(watchOS)
+    /// Empty on purpose: from watchOS 26, no recommendations means the widget is
+    /// configured on the watch face or in the Smart Stack, so she can pick which
+    /// countdown and how to count, the same as on the phone.
+    func recommendations() -> [AppIntentRecommendation<CountdownWidgetIntent>] {
+        []
+    }
+#endif
+
     func timeline(for configuration: CountdownWidgetIntent, in context: Context) async -> Timeline<CountdownEntry> {
         let result = await entries(for: configuration, now: .now)
         return Timeline(entries: result.entries, policy: .after(result.reloadAfter))
@@ -71,9 +80,9 @@ nonisolated struct CountdownProvider: AppIntentTimelineProvider {
 
         let snapshot: CountdownSnapshot?
         if let id = configuration.countdown?.id {
-            snapshot = try? await WidgetFetchActor.shared.snapshot(id: id)
+            snapshot = await WidgetSnapshotSource.snapshot(id: id)
         } else {
-            snapshot = try? await WidgetFetchActor.shared.defaultSnapshot(now: now, calendar: calendar)
+            snapshot = await WidgetSnapshotSource.defaultSnapshot(now: now, calendar: calendar)
         }
 
         guard let snapshot else {
