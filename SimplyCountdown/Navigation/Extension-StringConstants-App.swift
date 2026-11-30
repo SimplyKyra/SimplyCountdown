@@ -23,7 +23,6 @@ extension StringConstants {
         case empty
         // Countdowns
         case countdownDetail(Countdown)
-        case newCountdown
         // Settings
         case settingsCounting
         case settingsAbout

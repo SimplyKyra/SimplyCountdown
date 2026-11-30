@@ -1,5 +1,5 @@
 //
-//  CountdownDisplayTests.swift
+//  CountdownCounterTests.swift
 //  SimplyCountdownTests
 //
 //  Fixed dates in a fixed time zone. Los Angeles because it has DST:
@@ -31,7 +31,7 @@ private func dayOnly(_ target: Date, style: CountStyle = .auto) -> CountdownTimi
 }
 
 private func read(_ timing: CountdownTiming, _ style: CountStyle, at now: Date) -> CountdownReading {
-    CountdownDisplay.reading(for: timing, style: style, now: now, calendar: calendar)
+    CountdownCounter.reading(for: timing, style: style, now: now, calendar: calendar)
 }
 
 // MARK: - Sleeps
@@ -184,7 +184,7 @@ struct DaylightSavingTests {
     }
 
     @Test func nextMidnightAfterSpringForwardDay() {
-        let next = CountdownDisplay.nextTransition(after: date(2026, 3, 8, 12), for: dayOnly(date(2026, 3, 20)), calendar: calendar)
+        let next = CountdownCounter.nextTransition(after: date(2026, 3, 8, 12), for: dayOnly(date(2026, 3, 20)), calendar: calendar)
         #expect(next == date(2026, 3, 9))
     }
 }
@@ -194,35 +194,35 @@ struct DaylightSavingTests {
 struct ResolutionTests {
     @Test func widgetSettingWins() {
         let timing = timed(date(2026, 12, 4), style: .sleeps)
-        let style = CountdownDisplay.resolvedStyle(for: timing, widgetStyle: .timeLeft, deviceDefaults: .iPhone)
+        let style = CountdownCounter.resolvedStyle(for: timing, widgetStyle: .timeLeft, deviceDefaults: .iPhone)
         #expect(style == .timeLeft)
     }
 
     @Test func countdownStyleBeatsDeviceDefault() {
         let timing = timed(date(2026, 12, 4), style: .sleepsThenTime)
-        #expect(CountdownDisplay.resolvedStyle(for: timing, widgetStyle: .auto, deviceDefaults: .iPad) == .sleepsThenTime)
-        #expect(CountdownDisplay.resolvedStyle(for: timing, widgetStyle: nil, deviceDefaults: .iPad) == .sleepsThenTime)
+        #expect(CountdownCounter.resolvedStyle(for: timing, widgetStyle: .auto, deviceDefaults: .iPad) == .sleepsThenTime)
+        #expect(CountdownCounter.resolvedStyle(for: timing, widgetStyle: nil, deviceDefaults: .iPad) == .sleepsThenTime)
     }
 
     @Test func autoUsesDeviceDefault() {
         let timing = timed(date(2026, 12, 4))
-        #expect(CountdownDisplay.resolvedStyle(for: timing, deviceDefaults: .iPhone) == .sleeps)
-        #expect(CountdownDisplay.resolvedStyle(for: timing, deviceDefaults: .iPad) == .timeLeft)
-        #expect(CountdownDisplay.resolvedStyle(for: timing, deviceDefaults: .watch) == .timeLeft)
+        #expect(CountdownCounter.resolvedStyle(for: timing, deviceDefaults: .iPhone) == .sleeps)
+        #expect(CountdownCounter.resolvedStyle(for: timing, deviceDefaults: .iPad) == .timeLeft)
+        #expect(CountdownCounter.resolvedStyle(for: timing, deviceDefaults: .watch) == .timeLeft)
     }
 
     @Test func dayOnlyNeverResolvesToATimeStyle() {
         let timing = dayOnly(date(2026, 12, 25))
         // iPad's timed default is time left, but day-only uses its own slot.
-        #expect(CountdownDisplay.resolvedStyle(for: timing, deviceDefaults: .iPad) == .days)
+        #expect(CountdownCounter.resolvedStyle(for: timing, deviceDefaults: .iPad) == .days)
         // A widget set to time left skips to the next level instead.
-        #expect(CountdownDisplay.resolvedStyle(for: timing, widgetStyle: .timeLeft, deviceDefaults: .iPhone) == .sleeps)
+        #expect(CountdownCounter.resolvedStyle(for: timing, widgetStyle: .timeLeft, deviceDefaults: .iPhone) == .sleeps)
     }
 
     @Test func badStoredDefaultsAreSanitized() {
         let bad = DeviceCountDefaults(timed: .auto, dayOnly: .timeLeft)
-        #expect(CountdownDisplay.resolvedStyle(for: timed(date(2026, 12, 4)), deviceDefaults: bad) == .sleeps)
-        #expect(CountdownDisplay.resolvedStyle(for: dayOnly(date(2026, 12, 4)), deviceDefaults: bad) == .sleeps)
+        #expect(CountdownCounter.resolvedStyle(for: timed(date(2026, 12, 4)), deviceDefaults: bad) == .sleeps)
+        #expect(CountdownCounter.resolvedStyle(for: dayOnly(date(2026, 12, 4)), deviceDefaults: bad) == .sleeps)
     }
 }
 
@@ -230,12 +230,12 @@ struct ResolutionTests {
 
 struct TransitionTests {
     @Test func nextMidnightForSleeps() {
-        let next = CountdownDisplay.nextTransition(after: date(2026, 12, 2, 15), for: dayOnly(date(2026, 12, 10)), calendar: calendar)
+        let next = CountdownCounter.nextTransition(after: date(2026, 12, 2, 15), for: dayOnly(date(2026, 12, 10)), calendar: calendar)
         #expect(next == date(2026, 12, 3))
     }
 
     @Test func targetTimeWhenSoonerThanMidnight() {
-        let next = CountdownDisplay.nextTransition(after: date(2026, 12, 2, 8), for: timed(date(2026, 12, 2, 9, 30)), calendar: calendar)
+        let next = CountdownCounter.nextTransition(after: date(2026, 12, 2, 8), for: timed(date(2026, 12, 2, 9, 30)), calendar: calendar)
         #expect(next == date(2026, 12, 2, 9, 30))
     }
 }
@@ -248,28 +248,28 @@ struct NoteRotationTests {
 
     @Test func rotatesOneNotePerDayThroughWholeList() {
         let seen = (1...3).compactMap { day in
-            CountdownDisplay.note(notes: notes, dayOfNote: nil, timing: target, now: date(2026, 12, day, 10), calendar: calendar)
+            CountdownCounter.note(notes: notes, dayOfNote: nil, timing: target, now: date(2026, 12, day, 10), calendar: calendar)
         }
         #expect(Set(seen) == Set(notes))
     }
 
     @Test func sameNoteAllDay() {
-        let morning = CountdownDisplay.note(notes: notes, dayOfNote: nil, timing: target, now: date(2026, 12, 10, 0, 1), calendar: calendar)
-        let night = CountdownDisplay.note(notes: notes, dayOfNote: nil, timing: target, now: date(2026, 12, 10, 23, 59), calendar: calendar)
+        let morning = CountdownCounter.note(notes: notes, dayOfNote: nil, timing: target, now: date(2026, 12, 10, 0, 1), calendar: calendar)
+        let night = CountdownCounter.note(notes: notes, dayOfNote: nil, timing: target, now: date(2026, 12, 10, 23, 59), calendar: calendar)
         #expect(morning == night)
     }
 
     @Test func dayOfNoteTakesOverOnTheDay() {
-        let note = CountdownDisplay.note(notes: notes, dayOfNote: "Today's the day", timing: target, now: date(2026, 12, 25, 8), calendar: calendar)
+        let note = CountdownCounter.note(notes: notes, dayOfNote: "Today's the day", timing: target, now: date(2026, 12, 25, 8), calendar: calendar)
         #expect(note == "Today's the day")
     }
 
     @Test func blankDayOfNoteFallsBackToRotation() {
-        let note = CountdownDisplay.note(notes: notes, dayOfNote: "  ", timing: target, now: date(2026, 12, 25, 8), calendar: calendar)
+        let note = CountdownCounter.note(notes: notes, dayOfNote: "  ", timing: target, now: date(2026, 12, 25, 8), calendar: calendar)
         #expect(note.map(notes.contains) == true)
     }
 
     @Test func noNotesIsNil() {
-        #expect(CountdownDisplay.note(notes: [], dayOfNote: nil, timing: target, now: date(2026, 12, 1), calendar: calendar) == nil)
+        #expect(CountdownCounter.note(notes: [], dayOfNote: nil, timing: target, now: date(2026, 12, 1), calendar: calendar) == nil)
     }
 }

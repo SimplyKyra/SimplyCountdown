@@ -35,10 +35,10 @@ struct WatchPlaceholderProvider: TimelineProvider {
 struct PlaceholderWatchWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "PlaceholderWatchCountdown", provider: WatchPlaceholderProvider()) { _ in
-            Text(SharedConstants.appNameShort)
+            Text(SharedConstants.appName)
                 .containerBackground(.clear, for: .widget)
         }
-        .configurationDisplayName(SharedConstants.appNameShort)
+        .configurationDisplayName(SharedConstants.appName)
         .supportedFamilies([.accessoryRectangular])
     }
 }

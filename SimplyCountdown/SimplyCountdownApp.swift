@@ -59,6 +59,15 @@ struct SimplyCountdownApp: App {
                         .modelContainer(modelContainer)
                         .task {
                             registerForRemoteNotifications()
+#if DEBUG
+                            // Add `-seedSampleData` to the scheme's launch arguments to fill
+                            // an empty store with the preview samples.
+                            if ProcessInfo.processInfo.arguments.contains("-seedSampleData"),
+                               (try? modelContainer.mainContext.fetchCount(FetchDescriptor<Countdown>())) == 0 {
+                                PreviewSampleData.insertSamples(into: modelContainer.mainContext)
+                                try? modelContainer.mainContext.save()
+                            }
+#endif
                         }
                 } else {
                     BaseDataLoadFailureView(

@@ -17,7 +17,7 @@ struct CountdownWatchApp: App {
                     systemImage: "hourglass",
                     description: Text("Add a countdown on your iPhone.")
                 )
-                .navigationTitle(SharedConstants.appNameShort)
+                .navigationTitle(SharedConstants.appName)
             }
         }
     }

@@ -9,7 +9,7 @@
 import Foundation
 import SwiftData
 
-enum SharedModelContainer {
+nonisolated enum SharedModelContainer {
     enum ContainerError: LocalizedError {
         case appGroupUnavailable(String)
 

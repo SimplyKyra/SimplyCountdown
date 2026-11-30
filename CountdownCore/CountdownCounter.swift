@@ -1,5 +1,5 @@
 //
-//  CountdownDisplay.swift
+//  CountdownCounter.swift
 //  SimplyCountdown
 //
 //  The core counting logic. Pure: no SwiftData, no clock, no locale state. Everything
@@ -84,7 +84,7 @@ nonisolated enum CountdownReading: Hashable, Sendable {
 
 // MARK: - Logic
 
-nonisolated enum CountdownDisplay {
+nonisolated enum CountdownCounter {
 
     // MARK: Resolution
 

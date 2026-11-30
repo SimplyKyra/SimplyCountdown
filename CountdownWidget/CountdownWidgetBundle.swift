@@ -2,9 +2,6 @@
 //  CountdownWidgetBundle.swift
 //  CountdownWidget
 //
-//  Placeholder widget so the extension builds and embeds. Replaced by the
-//  configurable countdown widgets in step 6.
-//
 
 import WidgetKit
 import SwiftUI
@@ -12,34 +9,35 @@ import SwiftUI
 @main
 struct CountdownWidgetBundle: WidgetBundle {
     var body: some Widget {
-        PlaceholderCountdownWidget()
+        CountdownWidget()
     }
 }
 
-struct PlaceholderEntry: TimelineEntry {
-    let date: Date
-}
+struct CountdownWidget: Widget {
+    static let kind = "CountdownWidget"
 
-struct PlaceholderProvider: TimelineProvider {
-    func placeholder(in context: Context) -> PlaceholderEntry { PlaceholderEntry(date: .now) }
-
-    func getSnapshot(in context: Context, completion: @escaping (PlaceholderEntry) -> Void) {
-        completion(PlaceholderEntry(date: .now))
-    }
-
-    func getTimeline(in context: Context, completion: @escaping (Timeline<PlaceholderEntry>) -> Void) {
-        completion(Timeline(entries: [PlaceholderEntry(date: .now)], policy: .never))
-    }
-}
-
-struct PlaceholderCountdownWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "PlaceholderCountdown", provider: PlaceholderProvider()) { _ in
-            Text(SharedConstants.appNameShort)
-                .foregroundStyle(Color.skMulberry)
-                .containerBackground(Color.skIvory, for: .widget)
+        AppIntentConfiguration(kind: Self.kind, intent: CountdownWidgetIntent.self, provider: CountdownProvider()) { entry in
+            CountdownWidgetView(entry: entry)
         }
-        .configurationDisplayName(SharedConstants.appNameShort)
-        .supportedFamilies([.systemSmall])
+        .configurationDisplayName(SharedConstants.appName)
+        .description("Count down to something you're waiting for.")
+        .supportedFamilies([
+            .systemSmall, .systemMedium, .systemLarge,
+            .accessoryCircular, .accessoryRectangular, .accessoryInline,
+        ])
     }
+}
+
+#Preview(as: .systemSmall) {
+    CountdownWidget()
+} timeline: {
+    CountdownEntry.placeholder()
+    CountdownEntry(date: .now, snapshot: .sample, widgetStyle: .timeLeft, deviceDefaults: .iPhone, relevanceScore: nil)
+}
+
+#Preview(as: .systemLarge) {
+    CountdownWidget()
+} timeline: {
+    CountdownEntry.placeholder()
 }
