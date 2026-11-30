@@ -1,0 +1,15 @@
+{
+  "originHash" : "1472b842de3a2a94c4e60369af1f0379ed822d022954246bf555a5218e6a6371",
+  "pins" : [
+    {
+      "identity" : "simplykyrabaseproject",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/SimplyKyra/SimplyKyraBaseProject",
+      "state" : {
+        "revision" : "35a82ff28afdb5e7e38b6cd420a899b01b5feac1",
+        "version" : "0.1.164"
+      }
+    }
+  ],
+  "version" : 3
+}
