@@ -18,6 +18,12 @@ struct SettingsView: View {
             }
 
             Section {
+                NavigationLink(value: StringConstants.entrySecondaryDestination.settingsWatch) {
+                    Label("Apple Watch", systemImage: "applewatch")
+                }
+            }
+
+            Section {
                 NavigationLink(value: StringConstants.entrySecondaryDestination.settingsAbout) {
                     Label("About", systemImage: "info.circle")
                 }

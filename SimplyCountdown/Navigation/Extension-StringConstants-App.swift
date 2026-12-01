@@ -25,6 +25,7 @@ extension StringConstants {
         case countdownDetail(Countdown)
         // Settings
         case settingsCounting
+        case settingsWatch
         case settingsAbout
     }
 }

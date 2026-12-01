@@ -12,25 +12,35 @@ struct WatchCountdownList: View {
         NavigationStack {
             Group {
                 if store.countdowns.isEmpty {
-                    ContentUnavailableView(
-                        "Nothing to count yet",
-                        systemImage: "hourglass",
-                        description: Text("Add a countdown on your iPhone, then open the app there once.")
-                    )
+                    ScrollView {
+                        VStack(spacing: 12) {
+                            ContentUnavailableView(
+                                "Nothing to count yet",
+                                systemImage: "hourglass",
+                                description: Text("Add a countdown on your iPhone, then open the app there once.")
+                            )
+                            WatchDiagnostics()
+                        }
+                    }
                 } else {
                     TimelineView(.everyMinute) { context in
                         let defaults = DeviceCountDefaultsStore.load()
-                        List(store.countdowns) { countdown in
-                            NavigationLink(value: countdown) {
-                                WatchCountdownRow(
-                                    countdown: countdown,
-                                    reading: CountdownCounter.reading(
-                                        for: countdown.timing,
-                                        deviceDefaults: defaults,
-                                        now: context.date,
-                                        calendar: .autoupdatingCurrent
+                        List {
+                            ForEach(store.countdowns) { countdown in
+                                NavigationLink(value: countdown) {
+                                    WatchCountdownRow(
+                                        countdown: countdown,
+                                        reading: CountdownCounter.reading(
+                                            for: countdown.timing,
+                                            deviceDefaults: defaults,
+                                            now: context.date,
+                                            calendar: .autoupdatingCurrent
+                                        )
                                     )
-                                )
+                                }
+                            }
+                            Section {
+                                WatchDiagnostics()
                             }
                         }
                     }
@@ -123,5 +133,31 @@ struct WatchCountdownDetail: View {
             }
             .navigationTitle(countdown.title)
         }
+    }
+}
+
+/// What the watch knows about receiving from the iPhone. Small and grey, at the
+/// bottom, so a quiet failure can be seen.
+private struct WatchDiagnostics: View {
+    @Environment(WatchCountdownStore.self) private var store
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text("iPhone connection: \(store.sessionState)")
+            Text("iPhone app found: \(store.companionInstalled ? "Yes" : "No")")
+            Text("Watch storage: \(store.appGroupAvailable ? "OK" : "Unavailable")")
+            if let lastReceived = store.lastReceived {
+                Text("Last received: \(lastReceived.formatted(date: .omitted, time: .shortened))")
+            } else {
+                Text("Last received: not yet")
+            }
+            if let problem = store.lastProblem {
+                Text(problem)
+                    .foregroundStyle(Color.skLavender)
+            }
+        }
+        .font(.caption2)
+        .foregroundStyle(.secondary)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

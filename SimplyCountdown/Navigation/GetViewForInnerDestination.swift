@@ -15,6 +15,8 @@ struct GetViewForInnerDestination: View {
             CountdownDisplay(countdown: countdown)
         case .settingsCounting:
             DeviceCountingSettingsView()
+        case .settingsWatch:
+            WatchStatusView()
         case .settingsAbout:
             AboutView()
         case .empty, .none:

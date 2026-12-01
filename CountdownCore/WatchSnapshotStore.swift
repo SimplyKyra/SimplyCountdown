@@ -55,6 +55,11 @@ nonisolated enum WatchSnapshotStore {
             .appending(path: filename)
     }
 
+    /// False when the App Group container can't be opened (usually provisioning).
+    static var isAvailable: Bool {
+        fileURL != nil
+    }
+
     static func load() -> WatchSnapshotPayload? {
         guard let fileURL, let data = try? Data(contentsOf: fileURL) else { return nil }
         return try? WatchSnapshotPayload.decode(data)
