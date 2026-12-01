@@ -90,6 +90,21 @@ struct CountdownDraftTests {
         #expect(draft.countStyle == .auto)
     }
 
+    @Test func switchingToExactTimeFromMidnightStartsAtNine() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "America/Los_Angeles")!
+        var draft = CountdownDraft.blank()
+        draft.targetDate = calendar.date(from: DateComponents(year: 2026, month: 12, day: 3))!
+        draft.hasTime = true
+        draft.hasTimeChanged(calendar: calendar)
+        #expect(draft.targetDate == calendar.date(from: DateComponents(year: 2026, month: 12, day: 3, hour: 9)))
+
+        // A real time is left alone.
+        draft.targetDate = calendar.date(from: DateComponents(year: 2026, month: 12, day: 3, hour: 17))!
+        draft.hasTimeChanged(calendar: calendar)
+        #expect(draft.targetDate == calendar.date(from: DateComponents(year: 2026, month: 12, day: 3, hour: 17)))
+    }
+
     @Test func freshDraftHasNoChangesAndEditsAreNoticed() throws {
         let context = makeContext()
         let countdown = Countdown(title: "Ortho")

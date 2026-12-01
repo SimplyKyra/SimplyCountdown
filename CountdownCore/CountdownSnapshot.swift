@@ -24,6 +24,19 @@ nonisolated struct CountdownSnapshot: Codable, Hashable, Sendable, Identifiable 
     var checklist: [ChecklistLine]
     /// When the countdown was made: the start of the "days passing" dots.
     var created: Date
+    /// `ChecklistWidgetTiming` raw value. Optional so a payload from an older build
+    /// still decodes (missing means always).
+    var checklistWidgetTimingRaw: Int? = nil
+
+    var checklistWidgetTiming: ChecklistWidgetTiming {
+        checklistWidgetTimingRaw.flatMap(ChecklistWidgetTiming.init(rawValue:)) ?? .always
+    }
+
+    /// The unchecked items the large widget should show at `now`: none until the
+    /// countdown's chosen day.
+    func widgetChecklist(now: Date, calendar: Calendar) -> [ChecklistLine] {
+        checklistWidgetTiming.isShowing(timing: timing, now: now, calendar: calendar) ? uncheckedItems : []
+    }
 
     /// Unchecked items first in list order, for the large widget.
     var uncheckedItems: [ChecklistLine] {

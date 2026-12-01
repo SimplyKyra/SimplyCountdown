@@ -40,6 +40,9 @@ struct CountdownTagView: View {
                 .font(.skHandwritten(.title3))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
+                // Clear of the hole (inset 14 + 10 wide, inside 22 of padding). Both
+                // sides, so the name stays centred.
+                .padding(.horizontal, 8)
 
             if let number = reading.numberText {
                 Text(number)

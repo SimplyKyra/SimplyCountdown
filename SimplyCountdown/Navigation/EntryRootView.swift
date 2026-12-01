@@ -39,7 +39,7 @@ struct EntryRootView: View {
                 }
             }
             .alert(
-                moveChecker.current.map { "\($0.title) moved on your calendar" } ?? "",
+                moveChecker.current?.alertTitle ?? "",
                 isPresented: Binding(
                     get: { moveChecker.current != nil },
                     // The buttons handle the answer. Acting here too would also answer the
@@ -48,7 +48,7 @@ struct EntryRootView: View {
                 ),
                 presenting: moveChecker.current
             ) { move in
-                Button("Update the countdown") {
+                Button(move.acceptLabel) {
                     moveChecker.accept(move, in: modelContext)
                 }
                 Button("Keep it as is", role: .cancel) {

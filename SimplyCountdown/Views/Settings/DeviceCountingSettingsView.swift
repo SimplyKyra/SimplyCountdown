@@ -10,6 +10,7 @@ import SwiftUI
 
 struct DeviceCountingSettingsView: View {
     @State private var defaults = DeviceCountDefaultsStore.load()
+    @State private var weekStart = WeekStartStore.load()
 
     var body: some View {
         Form {
@@ -33,10 +34,24 @@ struct DeviceCountingSettingsView: View {
                     defaults = DeviceCountDefaultsStore.platformDefault
                 }
             }
+
+            Section {
+                Picker("Weeks start on", selection: $weekStart) {
+                    ForEach(WeekStart.allCases) { start in
+                        Text(start.displayName).tag(start)
+                    }
+                }
+            } footer: {
+                Text("For the calendar on the big widget. Automatic follows this device's region.")
+            }
         }
         .navigationTitle("How to count here")
         .onChange(of: defaults) { _, newValue in
             DeviceCountDefaultsStore.save(newValue)
+            CountdownChanges.didChange()
+        }
+        .onChange(of: weekStart) { _, newValue in
+            WeekStartStore.save(newValue)
             CountdownChanges.didChange()
         }
     }

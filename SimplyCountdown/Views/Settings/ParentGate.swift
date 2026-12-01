@@ -49,32 +49,18 @@ nonisolated struct ParentGateQuestion: Equatable {
     }
 }
 
-/// Once passed, the gate stays open for a few minutes so going back and forth inside
-/// About doesn't ask again. In memory only: a relaunch asks again.
-@MainActor
-enum ParentGateSession {
-    static let openFor: TimeInterval = 5 * 60
-    private static var passedAt: Date?
-
-    static var isOpen: Bool {
-        guard let passedAt else { return false }
-        return Date.now.timeIntervalSince(passedAt) < openFor
-    }
-
-    static func markPassed() { passedAt = .now }
-}
-
-/// Shows the gate until it's passed, then the content.
+/// Shows the gate until it's passed, then the content. Open only while the screen is:
+/// back out and it locks again. Opening a link and coming back keeps it open, because
+/// the screen never left.
 struct ParentGated<Content: View>: View {
     @ViewBuilder let content: () -> Content
-    @State private var isOpen = ParentGateSession.isOpen
+    @State private var isOpen = false
 
     var body: some View {
         if isOpen {
             content()
         } else {
             ParentGateView {
-                ParentGateSession.markPassed()
                 isOpen = true
             }
         }

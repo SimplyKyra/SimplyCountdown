@@ -75,9 +75,12 @@ nonisolated enum CountdownTimelinePlanner {
     private static func timePlan(for timing: CountdownTiming, now: Date, calendar: Calendar) -> Plan {
         let target = timing.targetDate
 
-        // Seconds on: the view uses a live `.timer` text, so only the switch to done matters.
+        // Seconds on: the view uses a live `.timer` text, so only the switch to done
+        // matters, plus midnight (the note rotates, the getting-ready list may appear).
         if timing.showSeconds {
-            return Plan(entryDates: [now, target], reloadAfter: target)
+            let nextMidnight = midnight(after: now, calendar: calendar)
+            let next = min(nextMidnight, target)
+            return Plan(entryDates: [now, next], reloadAfter: next)
         }
 
         var dates = [now]
@@ -141,13 +144,25 @@ nonisolated enum CountdownProgress {
         return (filled, maxDots)
     }
 
-    /// The last `count` days up to and including the target day, for the calendar strip.
-    static func strip(timing: CountdownTiming, now: Date, calendar: Calendar, count: Int = 14) -> [Day] {
+    /// Whole weeks ending with the target's week, starting on `calendar.firstWeekday`,
+    /// for the large widget's calendar. The target's week is the last row, so the big
+    /// day is always on it.
+    static func strip(timing: CountdownTiming, now: Date, calendar: Calendar, weeks: Int = 2) -> [Day] {
         let targetDay = calendar.startOfDay(for: timing.targetDate)
         let today = calendar.startOfDay(for: now)
-        return (0..<count).reversed().compactMap { offset in
-            guard let day = calendar.date(byAdding: .day, value: -offset, to: targetDay) else { return nil }
+        let targetWeekStart = calendar.dateInterval(of: .weekOfYear, for: targetDay)?.start ?? targetDay
+        guard let first = calendar.date(byAdding: .day, value: -7 * (weeks - 1), to: targetWeekStart) else { return [] }
+        return (0..<(7 * weeks)).compactMap { offset in
+            guard let date = calendar.date(byAdding: .day, value: offset, to: first) else { return nil }
+            let day = calendar.startOfDay(for: date)
             return Day(date: day, isPast: day < today, isToday: day == today, isTarget: day == targetDay)
         }
+    }
+
+    /// Single-letter weekday headings in the strip's order ("S M T W T F S").
+    static func weekdayInitials(calendar: Calendar) -> [String] {
+        let symbols = calendar.veryShortStandaloneWeekdaySymbols
+        let start = calendar.firstWeekday - 1
+        return Array(symbols[start...] + symbols[..<start])
     }
 }

@@ -26,6 +26,11 @@ final class Countdown {
     /// Replaces the rotating notes on the day itself.
     var dayOfNote: String? = nil
 
+    // MARK: Getting ready
+    /// `ChecklistWidgetTiming` raw value: when the list shows on widgets. Use
+    /// `checklistWidgetTiming`.
+    var checklistWidgetTimingRaw: Int = ChecklistWidgetTiming.always.rawValue
+
     // MARK: Calendar link (copied once, never live-synced)
     var calendarEventIdentifier: String? = nil
     /// The event date when it was last copied or confirmed. If the calendar event's
@@ -54,6 +59,11 @@ final class Countdown {
     var checklistItems: [ChecklistItem]? = []
 
     // MARK: Typed accessors
+    @Transient var checklistWidgetTiming: ChecklistWidgetTiming {
+        get { ChecklistWidgetTiming(rawValue: checklistWidgetTimingRaw) ?? .always }
+        set { checklistWidgetTimingRaw = newValue.rawValue }
+    }
+
     @Transient var countStyle: CountStyle {
         get { CountStyle(rawValue: countStyleRaw) ?? .auto }
         set { countStyleRaw = newValue.rawValue }

@@ -146,10 +146,21 @@ count in). Returns `.count(n, .sleeps/.days)`, `.today`, `.timeLeft`, or `.done`
 - iOS families: small (the tag, also StandBy), medium (tag + dots + note), large
   (tag + note + 14-day strip + up to 3 unchecked items with `Button(intent:)`),
   Lock Screen circular/rectangular/inline.
+- Large widget calendar: weekday letters, then two whole weeks ending with the
+  target's week, starting on the device's **Weeks start on** choice (`WeekStart`,
+  Settings > How to count here; Automatic follows the region). Past days get one
+  soft stroke behind the number (an X on top hid it).
+- Getting-ready list on the large widget waits for the countdown's **On widgets**
+  choice (`ChecklistWidgetTiming`: always, a week, 3, 2, the day before, on the day;
+  counted in sleeps). **Widgets only**: the app and watch always show the list, so a
+  kid can look whenever she needs to. Snapshot field is optional so older watch
+  payloads still decode.
+- Tag title has 8pt extra side padding to clear the punched hole.
 - `CountdownTimelinePlanner` (tested) decides entry dates: midnights for sleeps/days
   (a week ahead; also rotates the note), plus the done moment on the day; hourly when
   time left is over a day out, every minute in the last day (capped); with seconds
-  on, a live `Text(timerInterval:)` and only the done moment.
+  on, a live `Text(timerInterval:)` plus the next midnight (note rotation, list
+  appearing) and the done moment.
 - Smart Stack relevance rises as the day gets close (`relevanceScore`; the entry
   stores a Float because `TimelineEntryRelevance` isn't Sendable).
 - All iOS widget SwiftData access goes through `WidgetFetchActor` (one context), and
@@ -197,10 +208,21 @@ after a watch CloudKit import.
   week, months), already-linked events greyed out under "Already a countdown".
 - Picking **fills the form**; she still taps Save. No live sync.
 - `CalendarMoveChecker` runs at launch and on foreground (only if access already
-  granted): "Ortho moved on your calendar. Update the countdown?" Keep it as is
-  records the new date so it doesn't ask again. Under a minute is not a move. The
-  alert's `isPresented` setter must stay a no-op (the buttons answer; acting there
-  too answered the next queued move).
+  granted). `decide(...)` is pure and tested. It only asks about changes the
+  countdown shows:
+  - a new day: always asked
+  - same day, new time: asked for exact-time countdowns, recorded quietly for
+    just-the-day ones
+  - an all-day event that gains a time (known start was midnight): asked as
+    "has a time now", and accepting switches the countdown to exact time
+  - a timed event that becomes all day: recorded quietly, her time kept
+  - under a minute: not a move
+- "Keep it as is" records the new date. Several edits before the next check are one
+  question about where the event is now; several countdowns queue one at a time.
+- The alert's `isPresented` setter must stay a no-op (the buttons answer; acting
+  there too answered the next queued move).
+- Switching a countdown to exact time while its date sits at midnight sets 9 AM
+  (`CountdownDraft.hasTimeChanged`), so it isn't done before the day starts.
 
 ## Settings, About and the parent gate
 
@@ -213,7 +235,8 @@ after a watch CloudKit import.
   `ParentGated`. Kid-safe settings stay open. The calendar picker's "Open Settings"
   goes to the system Settings app, which is fine.
 - `ParentGate.swift`: multiplication in words (6 to 9 tables), typed on a number
-  pad; open for 5 minutes, in memory. Not a lock: an older kid who can answer it is
+  pad. Open only while About is on screen: backing out locks it, opening a link and
+  coming back doesn't. Not a lock: an older kid who can answer it is
   trusted. Candidate for the base package when a second app needs it.
 - **Not in the Kids Category** (decided Dec 2026). Lifestyle, 4+, described as
   kid-friendly. The Kids Category picks an age band, adds review rules, and Apple

@@ -24,7 +24,8 @@ nonisolated extension Countdown {
             checklist: sortedChecklistItems.map {
                 CountdownSnapshot.ChecklistLine(id: $0.widgetIDPerm, text: $0.text, isDone: $0.isDone)
             },
-            created: created
+            created: created,
+            checklistWidgetTimingRaw: checklistWidgetTimingRaw
         )
     }
 }

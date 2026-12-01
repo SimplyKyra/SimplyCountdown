@@ -117,10 +117,20 @@ struct CountdownForm: View {
                     draft.checklist.append(line)
                     focusedLine = line.id
                 }
+
+                if !draft.checklist.isEmpty {
+                    Picker("On widgets", selection: $draft.checklistWidgetTiming) {
+                        ForEach(ChecklistWidgetTiming.allCases) { timing in
+                            Text(timing.displayName).tag(timing)
+                        }
+                    }
+                }
             } header: {
                 Text("Getting ready")
             } footer: {
-                Text("Drag to reorder. Checked things stay, crossed out.")
+                Text(draft.checklist.isEmpty || draft.checklistWidgetTiming == .always
+                     ? "Drag to reorder. Checked things stay, crossed out."
+                     : "Drag to reorder. The big widget waits to show this list until then. It's always here in the app.")
             }
         }
         .onChange(of: draft.hasTime) {

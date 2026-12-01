@@ -41,10 +41,39 @@ struct CalendarTests {
         #expect(sections[3].events.map(\.title) == ["Beach"])
     }
 
+    private func at(_ day: Int, _ hour: Int = 0, _ minute: Int = 0) -> Date {
+        calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))!
+    }
+
+    private func decide(known: Date?, hasTime: Bool, start: Date, allDay: Bool) -> CalendarMoveChecker.Decision {
+        CalendarMoveChecker.decide(known: known, countdownHasTime: hasTime, eventStart: start,
+                                   eventIsAllDay: allDay, calendar: calendar)
+    }
+
     @Test func smallDifferencesArentAMove() {
-        let known = date(12, 3)
-        #expect(!CalendarMoveChecker.hasMoved(known: known, now: known.addingTimeInterval(30)))
-        #expect(CalendarMoveChecker.hasMoved(known: known, now: known.addingTimeInterval(3_600)))
-        #expect(!CalendarMoveChecker.hasMoved(known: nil, now: known))
+        #expect(decide(known: at(3, 10), hasTime: true, start: at(3, 10).addingTimeInterval(30), allDay: false) == .unchanged)
+        #expect(decide(known: nil, hasTime: true, start: at(3, 10), allDay: false) == .unchanged)
+    }
+
+    @Test func aNewDayIsAlwaysAsked() {
+        #expect(decide(known: at(3), hasTime: false, start: at(2), allDay: true) == .ask(switchesToTime: false))
+        #expect(decide(known: at(3, 10), hasTime: true, start: at(4, 10), allDay: false) == .ask(switchesToTime: false))
+    }
+
+    /// Her homework case: all day on the 3rd, then 8 AM on the 3rd.
+    @Test func allDayGainingATimeOffersExactTime() {
+        #expect(decide(known: at(3), hasTime: false, start: at(3, 8), allDay: false) == .ask(switchesToTime: true))
+        #expect(decide(known: at(3), hasTime: false, start: at(4, 8), allDay: false) == .ask(switchesToTime: true))
+    }
+
+    @Test func sameDayTimeChangeOnlyMattersWithATime() {
+        #expect(decide(known: at(3, 8), hasTime: false, start: at(3, 9), allDay: false) == .recordQuietly)
+        #expect(decide(known: at(3, 8), hasTime: true, start: at(3, 9), allDay: false) == .ask(switchesToTime: false))
+    }
+
+    @Test func timedEventBecomingAllDayKeepsHerTime() {
+        #expect(decide(known: at(3, 8), hasTime: true, start: at(3), allDay: true) == .recordQuietly)
+        let moved = CalendarMoveChecker.sameTime(as: at(3, 8, 30), on: at(5), calendar: calendar)
+        #expect(moved == at(5, 8, 30))
     }
 }

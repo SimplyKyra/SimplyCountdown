@@ -45,6 +45,7 @@ struct CountdownDraft: Equatable {
     var dayOfNote: String = ""
     var notes: [NoteLine] = []
     var checklist: [ChecklistLine] = []
+    var checklistWidgetTiming: ChecklistWidgetTiming = .always
     var calendarEventIdentifier: String? = nil
     var calendarLastKnownDate: Date? = nil
 
@@ -71,6 +72,7 @@ struct CountdownDraft: Equatable {
         checklist = countdown.sortedChecklistItems.map {
             ChecklistLine(text: $0.text, isDone: $0.isDone, sourceID: $0.persistentModelID)
         }
+        checklistWidgetTiming = countdown.checklistWidgetTiming
         calendarEventIdentifier = countdown.calendarEventIdentifier
         calendarLastKnownDate = countdown.calendarLastKnownDate
     }
@@ -87,8 +89,13 @@ struct CountdownDraft: Equatable {
 
     /// Call when the day-only/timed switch flips. Drops a time-based style that no
     /// longer fits.
-    mutating func hasTimeChanged() {
+    mutating func hasTimeChanged(calendar: Calendar = .current) {
         countStyle = countStyle.normalized(hasTime: hasTime)
+        // Day-only dates sit at midnight; "exact time" at midnight would already be
+        // done by breakfast. Start somewhere sensible instead.
+        if hasTime, targetDate == calendar.startOfDay(for: targetDate) {
+            targetDate = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: targetDate) ?? targetDate
+        }
     }
 
     // MARK: Comparing
@@ -109,6 +116,7 @@ struct CountdownDraft: Equatable {
             && notes.map(\.text) == other.notes.map(\.text)
             && checklist.map(\.text) == other.checklist.map(\.text)
             && checklist.map(\.isDone) == other.checklist.map(\.isDone)
+            && checklistWidgetTiming == other.checklistWidgetTiming
             && calendarEventIdentifier == other.calendarEventIdentifier
             && calendarLastKnownDate == other.calendarLastKnownDate
     }
@@ -128,6 +136,7 @@ struct CountdownDraft: Equatable {
         countdown.showSeconds = showSeconds
         let trimmedDayOf = dayOfNote.trimmingCharacters(in: .whitespacesAndNewlines)
         countdown.dayOfNote = trimmedDayOf.isEmpty ? nil : trimmedDayOf
+        countdown.checklistWidgetTiming = checklistWidgetTiming
         countdown.calendarEventIdentifier = calendarEventIdentifier
         countdown.calendarLastKnownDate = calendarLastKnownDate
         countdown.lastUpdated = now

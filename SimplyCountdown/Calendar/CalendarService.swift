@@ -57,11 +57,11 @@ final class CalendarService {
             .map(Self.summary)
     }
 
-    /// The event's current start date, for the "it moved" check. Nil if it's gone or
-    /// there's no access.
-    func currentStartDate(forEventIdentifier identifier: String) -> Date? {
-        guard access == .granted else { return nil }
-        return store.event(withIdentifier: identifier)?.startDate
+    /// The event's current start and whether it's all day, for the "it moved" check.
+    /// Nil if it's gone or there's no access.
+    func currentTiming(forEventIdentifier identifier: String) -> (start: Date, isAllDay: Bool)? {
+        guard access == .granted, let event = store.event(withIdentifier: identifier) else { return nil }
+        return (event.startDate, event.isAllDay)
     }
 
     private static func summary(_ event: EKEvent) -> CalendarEventSummary {
