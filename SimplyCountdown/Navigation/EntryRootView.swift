@@ -13,7 +13,10 @@ import SwiftData
 
 struct EntryRootView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(NavigationCoordinator.self) private var nav
+
+    @State private var moveChecker = CalendarMoveChecker()
 
     var body: some View {
         EntryTab()
@@ -25,6 +28,34 @@ struct EntryRootView: View {
                 if let countdown = try? modelContext.fetch(descriptor).first {
                     nav.goToDestination(tabNum: 0, dest: .countdownDetail(countdown))
                 }
+            }
+            // A linked calendar event moved: ask, never change it silently.
+            .task {
+                moveChecker.check(in: modelContext)
+            }
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .active {
+                    moveChecker.check(in: modelContext)
+                }
+            }
+            .alert(
+                moveChecker.current.map { "\($0.title) moved on your calendar" } ?? "",
+                isPresented: Binding(
+                    get: { moveChecker.current != nil },
+                    // The buttons handle the answer. Acting here too would also answer the
+                    // next queued move, since `current` has already advanced.
+                    set: { _ in }
+                ),
+                presenting: moveChecker.current
+            ) { move in
+                Button("Update the countdown") {
+                    moveChecker.accept(move, in: modelContext)
+                }
+                Button("Keep it as is", role: .cancel) {
+                    moveChecker.decline(move, in: modelContext)
+                }
+            } message: { move in
+                Text(move.message)
             }
     }
 }

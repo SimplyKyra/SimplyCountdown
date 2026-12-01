@@ -19,6 +19,7 @@ struct CountdownAdd: View {
     @State private var startingDraft: CountdownDraft
     @State private var formAlert: AlertIdentifier? = nil
     @State private var disableSave = true
+    @State private var showCalendarPicker = false
 
     init(startingWith draft: CountdownDraft = .blank(), onSaved: ((Countdown) -> Void)? = nil) {
         _draft = State(initialValue: draft)
@@ -29,7 +30,11 @@ struct CountdownAdd: View {
     var body: some View {
         AddView(
             modelContext: modelContext,
-            content: CountdownForm(draft: $draft, disableSave: $disableSave),
+            content: CountdownForm(
+                draft: $draft,
+                disableSave: $disableSave,
+                onPickFromCalendar: { showCalendarPicker = true }
+            ),
             deleteItem: {}, // nothing was inserted
             beforeSave: save,
             disableSave: $disableSave,
@@ -37,6 +42,22 @@ struct CountdownAdd: View {
             showingAlert: $formAlert,
             hasUnsavedChanges: { !draft.contentEquals(startingDraft) }
         )
+        .sheet(isPresented: $showCalendarPicker) {
+            CalendarEventPicker { event in
+                fill(from: event)
+            }
+        }
+    }
+
+    /// Copies the event in. No live link: if it moves, the app asks later.
+    private func fill(from event: CalendarEventSummary) {
+        draft.title = event.title
+        draft.hasTime = !event.isAllDay
+        draft.targetDate = event.startDate
+        draft.hasTimeChanged()
+        draft.calendarEventIdentifier = event.id
+        draft.calendarLastKnownDate = event.startDate
+        disableSave = !draft.canSave
     }
 
     private func save() {

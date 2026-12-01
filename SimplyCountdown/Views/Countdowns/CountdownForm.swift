@@ -10,11 +10,23 @@ import SwiftUI
 struct CountdownForm: View {
     @Binding var draft: CountdownDraft
     @Binding var disableSave: Bool
+    /// Shown only when adding: opens the calendar picker.
+    var onPickFromCalendar: (() -> Void)? = nil
 
     @FocusState private var focusedLine: UUID?
 
     var body: some View {
         Form {
+            if let onPickFromCalendar {
+                Section {
+                    Button("Pick from my calendar", systemImage: "calendar", action: onPickFromCalendar)
+                } footer: {
+                    if draft.calendarEventIdentifier != nil {
+                        Text("Copied from your calendar. If it moves there, you'll be asked before anything changes here.")
+                    }
+                }
+            }
+
             Section("What are you waiting for?") {
                 TextField("Ortho, beach trip, birthday", text: $draft.title)
                     .font(.skHandwritten(.title3))

@@ -19,7 +19,9 @@ struct WatchCountdownList: View {
                                 systemImage: "hourglass",
                                 description: Text("Add a countdown on your iPhone, then open the app there once.")
                             )
+#if DEBUG
                             WatchDiagnostics()
+#endif
                         }
                     }
                 } else {
@@ -39,9 +41,11 @@ struct WatchCountdownList: View {
                                     )
                                 }
                             }
+#if DEBUG
                             Section {
                                 WatchDiagnostics()
                             }
+#endif
                         }
                     }
                 }
