@@ -17,8 +17,12 @@ struct GetViewForInnerDestination: View {
             DeviceCountingSettingsView()
         case .settingsWatch:
             WatchStatusView()
+        case .settingsWidgetsHelp:
+            WidgetsHelpView()
         case .settingsAbout:
-            AboutView()
+            ParentGated {
+                CountdownAboutView()
+            }
         case .empty, .none:
             ContentUnavailableView(
                 "Pick a countdown",

@@ -9,6 +9,19 @@ import UserSettings
 extension StringConstants {
     // MARK: Contact
     static let myEmail = "mail@simplykyra.com"
+    static func getEmailURL(addedString: String? = nil) -> URL {
+        var components = URLComponents()
+        components.scheme = "mailto"
+        components.path = myEmail
+        let subject = ["Simply Countdown App Help", addedString].compactMap { $0 }.joined(separator: " ")
+        components.queryItems = [URLQueryItem(name: "subject", value: subject)]
+        return components.url!
+    }
+
+    // MARK: Website (same slug pattern as Simply TBR; publish these pages before release)
+    static let urlAppMainPage = URL(string: "https://www.simplykyra.com/simply-countdown/")!
+    static let urlPrivacyPolicy = URL(string: "https://www.simplykyra.com/simply-countdown-privacy-policy/")!
+    static let urlTermsConditions = URL(string: "https://www.simplykyra.com/simply-countdown-terms-and-conditions/")!
 
     // MARK: Navigation - Tab Controls
     static let entryTabControlsCountdown = [
@@ -26,6 +39,7 @@ extension StringConstants {
         // Settings
         case settingsCounting
         case settingsWatch
+        case settingsWidgetsHelp
         case settingsAbout
     }
 }

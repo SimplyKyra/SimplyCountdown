@@ -202,6 +202,26 @@ after a watch CloudKit import.
   alert's `isPresented` setter must stay a no-op (the buttons answer; acting there
   too answered the next queued move).
 
+## Settings, About and the parent gate
+
+- Settings: Refresh Widgets (forces a watch push too), How to count here, Apple
+  Watch, Help > Widgets (`WidgetsHelpView`, written for a kid), For grown-ups > About.
+- About is the base package's `BaseAboutView`, **behind `ParentGated`**. Without the
+  "other apps" list (`showsMoreApps: false`: live App Store fetch plus store links)
+  and without the newsletter sign-up, both deliberate for a kid audience.
+- Rule: **anything that leaves the app** (web, email, store) goes behind
+  `ParentGated`. Kid-safe settings stay open. The calendar picker's "Open Settings"
+  goes to the system Settings app, which is fine.
+- `ParentGate.swift`: multiplication in words (6 to 9 tables), typed on a number
+  pad; open for 5 minutes, in memory. Not a lock: an older kid who can answer it is
+  trusted. Candidate for the base package when a second app needs it.
+- **Not in the Kids Category** (decided Dec 2026). Lifestyle, 4+, described as
+  kid-friendly. The Kids Category picks an age band, adds review rules, and Apple
+  holds an app to them even after leaving the category. Staying Kids-ready anyway:
+  no analytics, no ads, no purchases, links gated, nothing sent to third parties.
+- Countdowns are not locked. If parents ask, "lock the important ones" is a
+  per-countdown toggle that reuses the same gate to edit or delete (see Later).
+
 ## Look
 
 Palette in `CountdownCore/Palette.swift`: mulberry `#60364F`, slate `#405161`,
@@ -235,8 +255,14 @@ Lock Screen and watch-face views use system fonts on purpose.
 
 - **Deploy the CloudKit schema to production** in the CloudKit Console, or sync
   silently does nothing in the live app.
+- Publish the website pages the About screen links to (`urlAppMainPage`,
+  `urlPrivacyPolicy`, `urlTermsConditions` in `Extension-StringConstants-App.swift`,
+  TBR's slug pattern), and add `appStoreURL` once there's an App Store ID.
 - App icon (the asset is empty; the widget gallery shows a blank grid).
-- Bundle the fonts.
+- Bundle the fonts (About already credits them).
+- `PrivacyInfo.xcprivacy` lives in `CountdownCore/` so it lands in all four bundles
+  (checked). Update it if a new required-reason API (file timestamps, disk space,
+  boot time) comes in.
 - Signing & Capabilities once per target so automatic signing registers the App
   Group and iCloud container.
 
@@ -245,5 +271,6 @@ Lock Screen and watch-face views use system fonts on purpose.
 - Live Activity for the day itself (Lock Screen, Dynamic Island, watch Smart Stack).
 - Native Mac app (would need an `EntrySidebar`, AppKit bits).
 - Sharing a countdown between family members (revisit relationships vs UUID links).
-- "Lock the important ones" so a toddler can't edit or delete them on a shared account.
+- "Lock the important ones" so a toddler can't edit or delete them on a shared
+  account: a per-countdown toggle, edited behind `ParentGated`. Only if asked.
 - "Create Countdown" App Intent / Shortcuts action (also the calendar privacy option).
